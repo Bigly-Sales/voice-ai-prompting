@@ -15,7 +15,7 @@ key to send. Read the tool first — its response includes the catalog of valid
 | Maximum Call Duration | `max_duration_of_call`     | Depends on the script length, but **never less than 4 minutes** |
 | Maximum Ringing Time  | `max_ringing_time`         | 40 seconds                                                      |
 | AI Speak Duration     | `idle_user_speak_duration` | 7 seconds                                                       |
-| Silence Timeout       | `silence_timeout`          | 30 seconds                                                      |
+| Silence Timeout       | `silence_timeout`          | 30 seconds (about 120 on business calls that wait on hold)      |
 | Allow Interruptions   | `allow_interruption`       | `true`                                                          |
 
 `max_duration_of_call` is in **seconds** (range 30–1800), so the 4-minute floor is
@@ -58,11 +58,12 @@ will say back.
 | Emotion  | `voice_emotion`  | `neutral`                 |
 
 The voice id differs between catalogs: find "Upbeat Woman" by name in the catalog the
-read returns and send that id. Keep a voice the user chose deliberately.
+read returns and send that id. Keep a Fish Audio voice the user chose deliberately.
 
 Fish Audio (`fishaudio` in `bigly://catalog/models`) is the only TTS provider. Cartesia
 is going out of service: never pick a Cartesia voice, even though the catalog still
-lists them, and a tenant still on one counts as differing from the recommended settings.
+lists them. A tenant still on a Cartesia voice is moved to Fish Audio whenever its voice
+config is touched: tell the user, do not offer to keep it.
 
 `voice_volume` has a floor of 0.01 — it cannot be set to 0. `voice_emotion` accepts 58
 values; `neutral` is the default for a reason, since a fixed emotion applies to the

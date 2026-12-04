@@ -83,8 +83,8 @@ Everything in `SKILL.md` still applies unless this table overrides it.
 Unchanged: the recording notice on the first substantive turn; at least two questions;
 `attribute_type`, `attribute_name` and a predefined `instruction` on every question; the
 inbound side on every outbound Intro; E.164 numbers; callbacks inside `{working_hours}`
-and never a time-zone question; no transfer before the last question; two pushes on a NO,
-then the call ends; the ten blocking inputs; `read` → `preview_update` → `apply_update`.
+and never a time-zone question; no transfer before the last question; the house rules,
+including that an objection never ends the call; the ten blocking inputs; `read` → `preview_update` → `apply_update`.
 
 ## Non-negotiables
 
@@ -302,7 +302,7 @@ one. Then follow the Build order from step 4.
 ## Multilingual Intros
 
 - One Intro. Fix the start language; switch when the caller speaks another supported
-  language in **whole sentences** or asks for it, and switch back the same way.
+  language in **a whole phrase** or asks for it, and switch back the same way.
 - A greeting alone is never language evidence — "bom dia" / "buen día", "hola" / "olá"
   sound alike on the phone. Stay in the start language until a full sentence.
 - Similar languages are told apart by words, not accent ("você, não, tá" are Portuguese;

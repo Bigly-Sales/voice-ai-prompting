@@ -180,8 +180,10 @@ one. The line belongs in `end_sentence` (see `SKILL.md`, Writing conventions). T
 shipped parameter description reads *"Sentence to be said when user wants to end the
 call. Should be empty if not specified explicitly."*, and the tool `description` lists
 the silent cases — wrong number, voicemail, IVR, profanity — as "invoke with empty
-end_sentence": for those, pass an empty sentence and no message rather than leaving it
-unspecified and letting the default play.
+end_sentence": for wrong number, voicemail and IVR, pass an empty sentence and no
+message rather than leaving it unspecified and letting the default play. Profanity is
+not a reason to end a call (house rule 18): when a tenant's `end_call` description
+still lists it, tell the user and offer to remove it with `tenant_ai_tools_configuration`.
 
 The tool also holds rows for `transfer_call` (`transfer_number`,
 `transfer_call_sentence`, their descriptions, and `use_tool`), `send_sms` and

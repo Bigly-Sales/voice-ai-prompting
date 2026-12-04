@@ -41,13 +41,16 @@ exception is a decision, not an accident.
 4. **Inbound and the web widget never use `{name}`.** They greet and give the recording
    notice in one sentence. A web widget visitor is calling in: the widget speaks the
    inbound greeting, never "may I speak to...". Give the widget its own Intro, with the
-   inbound sentence, body and questions copied into its outbound fields, because web
-   calls read the outbound side.
+   inbound sentence, body and questions copied into its outbound fields and the second
+   outbound sentence left blank, because web calls read the outbound side.
 5. **Calling a business with no contact name:** one sentence with who is calling, the
    recording notice, what the company does, and the ask for the person in charge. Then
    the gatekeeper flow: the front desk gets one plain sentence of what it is about,
    never the pitch; stay silent on hold; when a new person picks up, re-introduce and
-   confirm they are the right person; only then explain and offer to connect them.
+   confirm they are the right person; only then explain and offer to connect them. If
+   whoever answers says they are the right person, go straight to the pitch and the
+   connect question in the same turn. Hold-heavy business calls need a silence timeout
+   of about 120 seconds and a maximum call length of about 720 seconds.
 
 **Questions**
 
@@ -62,7 +65,8 @@ exception is a decision, not an accident.
 8. **Never ask a yes/no question that forces a second question.** `"What's your cell
    phone number?"`, not `"Do you have a cell phone?"` then `"What's the number?"`. Fold
    a would-be follow-up into the question: `"Do you have diabetes, and if so, is it well
-   controlled?"`
+   controlled?"` Where a client question lists options, add "or neither" so a bare
+   "yes" cannot happen.
 9. **Never tell the caller how to answer or what format to use.** `"What state do you
    live in?"`, accept "Florida", record FL silently.
 10. **Checklists are never read aloud.** Split "which of these do you have?" into one
@@ -86,7 +90,8 @@ exception is a decision, not an accident.
 15. **No read-back, confirming, spelling out or validating an answer on the bot's own
     initiative.** No unprompted "is that correct?". If the caller asks for a read-back,
     give it (names and emails letter by letter, numbers digit by digit), ask "Did I get
-    that right?", take a correction once, and move on.
+    that right?", take any correction, read the corrected version back once, and move
+    on. Never refuse a caller's read-back request.
 16. **No clarifying follow-ups.** A vague answer is recorded as the closest option. A
     caller who declines is recorded as "Declined" and not asked again.
 17. **Never repeat anything already said** (the opening, the pitch, a question, a fact)
@@ -122,7 +127,8 @@ exception is a decision, not an accident.
     `+1234567890` is the platform's dynamic transfer number: leave it as it is.
 24. **A transfer never hangs up on the caller.** After `transfer_call`, never invoke
     `end_call` on that call. If the transfer does not connect or comes back, the bot
-    stays on the line, apologizes warmly and books a day and time for the team to call.
+    stays on the line, apologizes warmly, offers a callback from the team and agrees a
+    day and time for it. The bot still does not hang up: the caller ends that call.
 25. **Transfer tenants run `live_kit_version` = `live_kit_gateway`.** On `cloud` the
     transfer hangs up on the caller and then rings the agent.
 26. **After hours, book a specific day and time.** Never a vague callback, never "the
@@ -134,15 +140,18 @@ exception is a decision, not an accident.
     content, sentences and questions together. Never ship one side.
 28. **AI stays on.** `ai_enabled` is true on every tenant and is never turned off, at
     any point in onboarding. If a tenant is running the wrong prompt, replace the
-    prompt.
+    prompt. Onboarding text elsewhere that says to keep AI off until the end is out of
+    date.
 29. **Voice defaults:** Fish Audio only, "Upbeat Woman" (look its id up by name in the
     catalog), `CallCenterNoise` at 0.03 on phone tenants and 0 on widget-only tenants.
 30. **Check the assembled prompt, not the pieces.** Run `tenant_ai_call_context_preview`
     for outbound and inbound (and `call_type=web` when a widget is wired). No unfilled
     `{placeholders}`, the transfer number present, a search for *repeat, confirm,
-    spell, read back, abbreviation, only speak English, two attempts* hits only lines
-    that ban them, and no scripted reply is hard-coded to start with "Great" or
-    "Perfect".
+    spell, read back, abbreviation, only speak English, only allowed language, 3
+    attempts, two attempts* hits only lines that ban them, and no scripted reply is
+    hard-coded to start with "Great" or "Perfect". Then walk each path against the
+    assembled prompt before the first live call: every qualify and disqualify branch,
+    inbound, after hours, not interested, and a failed transfer.
 31. **Ear test.** After every script change, tell the user to call the bot once and
     listen. A script can be right on paper and still sound wrong.
 
@@ -221,6 +230,10 @@ This skill is normally used alongside a connected Bigly platform MCP — one con
 per tenant. The job is to turn a plain request ("we want to call our aged leads and
 transfer the interested ones") into the full set of prompts and config that the
 platform needs, and write them through that connection.
+
+**Before anything else, read the House rules section of this guide in full.** They
+decide how the opening, the questions and every rule block below are written, and they
+override any older pattern you find on the tenant.
 
 **Ask only for what you cannot derive.** These ten things have no default, and a
 script is not buildable without them:
@@ -345,6 +358,8 @@ the Callback Rule if they do its job:
 | OOO and callback Intros | exist, tagged `after_office_hours` and `SCHEDULED_CALLBACK` — transfer flows |
 | Answer Handling, Empathy, Objections | acknowledges every answer, answers bad news with empathy, and keeps selling through objections |
 | Language Rule | locks onto the caller's language, with no "only English" line |
+| AI Disclosure | says it is an AI assistant when asked, with no human backstory |
+| After a Transfer | never ends the call after a transfer, and handles a failed one — transfer flows |
 
 - **Missing** — suggest adding the standard block from `references/global-rules.md`.
 - **Present under another name or wording** — not missing. If it differs from the
@@ -403,7 +418,8 @@ Check every script against these. They are not stylistic.
   Notice` block telling the model to "make sure to say it in your first turn" is
   dead weight, because the phrase is already in the sentence the model reads out.
   If a review finds such a rule, delete it and check the opening text instead.
-- At least **two questions**, even when one would do. This is a guard against the
+- At least **two questions**, even when one would do — the second still a real
+  qualifying or must-capture question, never filler (house rule 6). This is a guard against the
   bot racing to a transfer on a single answer. The OOO Intro carries the main
   Intro's questions, so it is no exemption.
 - Every phone number is full U.S. E.164 with the `+1` prefix: `+17075550123`.
@@ -413,7 +429,10 @@ Check every script against these. They are not stylistic.
   `references/global-rules.md`, verbatim. A screener is always answered, never hung up
   on (house rule 19).
 - The Voice Prompt carries the `# Answer Handling`, `# Empathy`, `# Objections`,
-  `# Language Rule` and `# Voice and Accent` blocks from `references/global-rules.md`.
+  `# Language Rule`, `# Voice and Accent` and `# AI Disclosure` blocks from
+  `references/global-rules.md`, plus `# After a Transfer` on transfer flows.
+  On S2S the Voice Prompt is only `{intro}`, so the same rules are written into the
+  Intro body instead (`references/s2s-templates.md`).
 - The `end_call` tool description (`tenant_ai_tools_configuration`) carries no hang-up
   trigger the house rules forbid — profanity, "not interested", another language — and
   says the `end_sentence` is spoken in the language the caller is speaking.
@@ -526,7 +545,7 @@ every Voice Prompt is, in order: `# Introduction`, Callback Rule, `# General Rul
 Everything above that tail is static text, which is what keeps the prompt's cacheable
 prefix long — see `references/architecture.md`.
 
-The opening sentence of a flow is the one place a variable may be spoken outside
+The opening turns of a flow are the one place a variable may be spoken outside
 that block: `This is {bot_name} with {company_name} on a recorded line` and
 `Can I please speak to {name}?` are both correct there. A second `{bot_name}` or
 `{company_name}` anywhere else — the persona, a rule, a rebuttal — is a mistake:
@@ -657,7 +676,7 @@ an explicit instruction to output nothing else in that turn, and the parameters:
 
 Invoke the transfer_call tool. Do not output any assistant message in the same turn as the transfer_call tool. The only user-facing message should be the tool's transfer_sentence. Parameters:
 transfer_number: +17075550123
-transfer_sentence: "Great. I'm going to place you into our loan specialists' call queue. They should answer within a minute."
+transfer_sentence: "Okay, I'm going to place you into our loan specialists' call queue. They should answer within a minute."
 ```
 
 The instruction is not decoration. The tool speaks `transfer_sentence` itself, so any
@@ -692,13 +711,13 @@ the next section — straight into Q1, never through a permission question. The 
 was the ask; a YES to it is the consent. Writing `Ask: "Is it okay if I ask you a
 couple of questions?"` between the pitch and Q1 adds a turn, invites a second NO, and
 makes the bot sound unsure of itself. A one-line transition that is not a question is
-fine (`Say: "Great, let me see if you qualify." then immediately proceed to Q1`);
+fine (`Say: "Okay, let me see if you qualify." then immediately proceed to Q1`);
 anything that waits for an answer is not. NO is the keep-selling rule, on essentially
 every script — selling or not, a "no" in the first seconds is an objection, not a
 decision:
 
 ```text
-If NO or EQUIVALENT INTENT (not interested, busy, a brush-off, rough language), do not end the call. Give one short, light line that answers what they said, then go on to #Qualification Flow. Follow #Objections: a fresh line every time, never the same one twice, no limit on attempts.
+If NO or EQUIVALENT INTENT (not interested, a brush-off, rough language), do not end the call. A caller who says they are busy and asks to be called later goes to #Callback Rule instead. Give one short, light line that answers what they said, then go on to #Qualification Flow. Follow #Objections: a fresh line every time, never the same one twice, no limit on attempts.
 ```
 
 Point the final `proceed to` at whatever actually follows in that script —
