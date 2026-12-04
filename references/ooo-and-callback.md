@@ -128,8 +128,13 @@ couldn't get through the original Intro, so the qualification must survive intac
 Example opening:
 
 ```text
-Hi, this is {bot_name} with {company_name} on a recorded line. You requested that we call you back...
+First sentence:  Hi, is this {name}?
+Next turn:       You asked us to call you back about <topic>. <value line>. This is {bot_name} with {company_name} on a recorded line. <one open question>
 ```
+
+The callback follows the same opening order as every outbound call (house rules 1–2):
+the name ask alone, then the connection — here, the callback they asked for — the value
+line, who is calling, and one question.
 
 Set `tag` to `SCHEDULED_CALLBACK`.
 

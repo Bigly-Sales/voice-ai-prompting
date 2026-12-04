@@ -169,10 +169,10 @@ skill that writes outbound cold-call scripts. Worth an explicit call either way.
 **"Are you AI?"** — [undocumented] · Example 01 answers `"Yes"` and doesn't volunteer it.
 That's a compliance-adjacent default with no guidance behind it.
 
-**Hostility and profanity handling** — [undocumented] · Example 01 uses a literal
-blocklist plus a three-strikes rule for immediate silent `end_call`. Partly overlapping
-with the tenant's `end_call` tool description. No standard block exists in
-`global-rules.md`.
+**Hostility and profanity handling** — [documented] · House rule 18 and the
+`# Objections` block in `global-rules.md`: swearing and insults are objections and never
+end the call. Example 01's blocklist and three-strikes rule are superseded. Still open:
+tenants whose `end_call` tool description carries its own hang-up triggers.
 
 **Mid-flow computation** — [undocumented] · Example 01 does arithmetic on collected
 answers to gate qualification. Nothing covers where calculations belong or how to keep
