@@ -166,20 +166,20 @@ recorded line" and nothing else: no two-party-consent guidance, no opt-out phras
 DNC language. Either that's deliberately out of scope or it's the largest legal gap in a
 skill that writes outbound cold-call scripts. Worth an explicit call either way.
 
-**"Are you AI?"** — [undocumented] · Example 01 answers `"Yes"` and doesn't volunteer it.
-That's a compliance-adjacent default with no guidance behind it.
+**"Are you AI?"** — [documented] · House rule 22 and the `# AI Disclosure` block in
+`global-rules.md`. Example 01's bare `"Yes"` is superseded.
 
-**Hostility and profanity handling** — [undocumented] · Example 01 uses a literal
-blocklist plus a three-strikes rule for immediate silent `end_call`. Partly overlapping
-with the tenant's `end_call` tool description. No standard block exists in
-`global-rules.md`.
+**Hostility and profanity handling** — [documented] · House rule 18 and the
+`# Objections` block in `global-rules.md`: swearing and insults are objections and never
+end the call. Example 01's blocklist and three-strikes rule are superseded. Still open:
+tenants whose `end_call` tool description carries its own hang-up triggers.
 
 **Mid-flow computation** — [undocumented] · Example 01 does arithmetic on collected
 answers to gate qualification. Nothing covers where calculations belong or how to keep
 them out of TTS output.
 
-**Rebuttals** — [undocumented] · One paragraph in `SKILL.md`. The two-attempt push on
-the opening NO is now a stated convention, but there is still no example of the
+**Rebuttals** — [undocumented] · House rule 18 and the `# Objections` block say an
+objection never ends the call, but there is still no example of the
 rebuttal content itself — what the bot should actually say on each attempt.
 
 **Injectable contact attributes** — [undocumented] · The `# General Rule` block now

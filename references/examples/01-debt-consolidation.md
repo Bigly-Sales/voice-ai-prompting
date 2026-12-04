@@ -1,5 +1,15 @@
 # Example 01 — Debt Consolidation (Outbound Qualification → Live Transfer)
 
+> **Do not copy these parts — the house rules in `SKILL.md` forbid them.** This script
+> (1) opens its pitch with "This is {bot_name} with {company_name} on a recorded
+> line. I'm calling regarding…" instead of value first; (2) caps "not interested" at
+> two pushes and then ends the call; (3) ends the call on profanity; (4) ends the call
+> when a business name answers; (5) limits the bot to English and Spanish and says so
+> to the caller; (6) gives the bot a human persona ("you are a real woman") and answers
+> "are you AI?" with a bare "Yes"; (7) ends the call on a NO at the name ask; and (8)
+> tells the bot to affirm with "Perfect!", "Excellent!", "Awesome!" and has no empathy
+> or failed-transfer rules. Use the blocks in `references/global-rules.md` instead.
+
 > **Real production script, anonymized.** The client name and transfer numbers are
 > replaced with placeholders. It predates parts of the current guide and may
 > contain conventions this guide now supersedes, as well as outright errors (note

@@ -83,8 +83,8 @@ Everything in `SKILL.md` still applies unless this table overrides it.
 Unchanged: the recording notice on the first substantive turn; at least two questions;
 `attribute_type`, `attribute_name` and a predefined `instruction` on every question; the
 inbound side on every outbound Intro; E.164 numbers; callbacks inside `{working_hours}`
-and never a time-zone question; no transfer before the last question; two pushes on a NO,
-then the call ends; the ten blocking inputs; `read` → `preview_update` → `apply_update`.
+and never a time-zone question; no transfer before the last question; the house rules,
+including that an objection never ends the call; the ten blocking inputs; `read` → `preview_update` → `apply_update`.
 
 ## Non-negotiables
 
@@ -109,9 +109,10 @@ then the call ends; the ten blocking inputs; `read` → `preview_update` → `ap
    prompt, and the tool row description. Change one, change all three. If the Intro
    spawns thinking on a condition the delegation prompt doesn't list, the backend answers
    "no action" and the caller hears a pause and nothing else.
-6. **The bot sounds human** — a persona with a little backstory, small habits, real
-   reactions, short turns. Professional unless the user says otherwise, never a script
-   being read. See the `# Voice and Energy` block in `s2s-templates.md`.
+6. **The bot sounds natural, and never claims to be human** — a persona with a role,
+   a character, small habits, real reactions, short turns, and no human backstory (no
+   age, hometown or family; house rule 22). Professional unless the user says
+   otherwise, never a script being read. See the `# Voice and Energy` block in `s2s-templates.md`.
 7. **Converting a cascade Intro: create a new Intro.** The working one stays untouched as
    the fallback. See Converting a cascade Intro to S2S.
 
@@ -222,7 +223,7 @@ On top of the ten blocking inputs in `SKILL.md`, and only where not already clea
 
 | Question | Why |
 | --- | --- |
-| Persona and behaviour — age, background, how playful | S2S follows tone directly. Professional by default, always human; humour is opt-in |
+| Persona and behaviour — role, character, how playful | S2S follows tone directly. Professional by default, natural but never claiming to be human; humour is opt-in |
 | Languages, and which one the call **starts** in | S2S switches mid-call, so one multilingual Intro replaces one per language |
 | Script lines verbatim or reference? | Default is reference |
 | Which Intro is the source, and the new title | Only when converting an existing Intro |
@@ -267,7 +268,7 @@ lives there. Then map every piece:
 
 | In the cascade source | In Intro B |
 | --- | --- |
-| Voice Prompt persona | First lines of the body (`You are {bot_name}, …`) and `# Voice and Energy`, expanded into a human persona |
+| Voice Prompt persona | First lines of the body (`You are {bot_name}, …`) and `# Voice and Energy`, expanded into a natural persona with no human backstory |
 | Voice Prompt rule blocks — Transfer Rule, Callback Rule, AI Assistant / Call Screener, AI Disclosure, User Questions, Language Rule, pricing | Rewritten into the body: `# Absolute Rules`, `# Callbacks`, `# Call Handling`, `# Voice and Energy`, `# Language` |
 | `# Company Info` and `# General Rule` | `# Company Info` and `# Who you are calling` at the end of the body |
 | `# Objective`, `# Initial Ask Handling`, `# Qualification Flow`, `# Rebuttal`, FAQs | Same flow, same order, same branches. Quoted lines become points to make; `Ask Q1: "{Q1}"` becomes `Q1, find out: "{Q1}"` |
@@ -301,7 +302,7 @@ one. Then follow the Build order from step 4.
 ## Multilingual Intros
 
 - One Intro. Fix the start language; switch when the caller speaks another supported
-  language in **whole sentences** or asks for it, and switch back the same way.
+  language in **a whole phrase** or asks for it, and switch back the same way.
 - A greeting alone is never language evidence — "bom dia" / "buen día", "hola" / "olá"
   sound alike on the phone. Stay in the start language until a full sentence.
 - Similar languages are told apart by words, not accent ("você, não, tá" are Portuguese;

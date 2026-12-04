@@ -95,7 +95,7 @@ Flow, FAQs, Rebuttal — and change only this:
 
 Transfers are not available on this call. Never invoke the transfer_call tool.
 
-Say: "Great, I'd like to set up an appointment so one of our specialists can reach out to you."
+Say: "Okay, I'd like to set up an appointment so one of our specialists can reach out to you."
 
 Ask: "What day works best for you?"
 (You must receive a day within [working hours], not in the past.)
@@ -106,7 +106,7 @@ Ask: "What time works best for you that day?"
 Repeat the day and time back and ask: "Does that work for you?"
 
 If YES or EQUIVALENT INTENT, invoke the end_call tool. Parameters:
--end_sentence:"Perfect, you're all set. One of our specialists will reach out to you then. Have a great rest of your day!"
+-end_sentence:"Okay, you're all set. One of our specialists will reach out to you then. Have a great rest of your day!"
 If NO or EQUIVALENT INTENT, ask again for the day.
 If the user doesn't want an appointment, invoke the end_call tool. Parameters:
 -end_sentence:"No problem at all. Thanks for calling, and have a great rest of your day!"
@@ -128,8 +128,13 @@ couldn't get through the original Intro, so the qualification must survive intac
 Example opening:
 
 ```text
-Hi, this is {bot_name} with {company_name} on a recorded line. You requested that we call you back...
+First sentence:  Hi, is this {name}?
+Next turn:       You asked us to call you back about <topic>. <value line>. This is {bot_name} with {company_name} on a recorded line. <one open question>
 ```
+
+The callback follows the same opening order as every outbound call (house rules 1–2):
+the name ask alone, then the connection — here, the callback they asked for — the value
+line, who is calling, and one question.
 
 Set `tag` to `SCHEDULED_CALLBACK`.
 

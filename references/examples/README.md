@@ -2,7 +2,7 @@
 
 Production scripts with client names and phone numbers replaced. They predate parts of the guide and may contain errors —
 they show shape and phrasing, not rules. When the guide and an example disagree,
-the guide wins.
+the guide wins. The house rules at the top of `SKILL.md` always win.
 
 | # | Script | Type | Shows |
 | --- | --- | --- | --- |

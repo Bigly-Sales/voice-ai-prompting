@@ -15,7 +15,7 @@ key to send. Read the tool first — its response includes the catalog of valid
 | Maximum Call Duration | `max_duration_of_call`     | Depends on the script length, but **never less than 4 minutes** |
 | Maximum Ringing Time  | `max_ringing_time`         | 40 seconds                                                      |
 | AI Speak Duration     | `idle_user_speak_duration` | 7 seconds                                                       |
-| Silence Timeout       | `silence_timeout`          | 30 seconds                                                      |
+| Silence Timeout       | `silence_timeout`          | 30 seconds (about 120 on business calls that wait on hold)      |
 | Allow Interruptions   | `allow_interruption`       | `true`                                                          |
 
 `max_duration_of_call` is in **seconds** (range 30–1800), so the 4-minute floor is
@@ -26,7 +26,10 @@ key to send. Read the tool first — its response includes the catalog of valid
 | Setting                 | MCP field                 | Default Value     |
 | ----------------------- | ------------------------- | ----------------- |
 | Background Sound        | `background_audio_file`   | `CallCenterNoise` |
-| Background Sound Volume | `background_audio_volume` | 0.05              |
+| Background Sound Volume | `background_audio_volume` | 0.03              |
+
+`0.03` is for any tenant that takes phone calls. A tenant that only runs the web widget
+uses `0`. There is one volume per tenant, so a tenant with both uses `0.03`.
 
 ## Speech-to-Text (STT)
 
@@ -34,7 +37,7 @@ key to send. Read the tool first — its response includes the catalog of valid
 | ----------- | ---------------------------- | ---------------------------------- |
 | Provider    | —                            | Bigly Sales                        |
 | Model       | `ai_speech_to_text_model_id` | Bigly Sales Parakeet STT (id `12`) |
-| Language    | `speech_language`            | `en-US`                            |
+| Language    | `speech_language`            | `multi`                            |
 | Use Context | `use_context`                | `true`                             |
 | Key Terms   | `key_terms`                  | empty — but see below              |
 
@@ -48,15 +51,19 @@ will say back.
 | Setting  | MCP field        | Default Value             |
 | -------- | ---------------- | ------------------------- |
 | Provider | —                | Fish Audio                |
-| Voice    | `ai_voice_id`    | Coco - CCG (id `1259`)    |
+| Voice    | `ai_voice_id`    | Upbeat Woman (look up id) |
 | Language | `voice_language` | `en`                      |
 | Speed    | `voice_speed`    | 1                         |
 | Volume   | `voice_volume`   | 1                         |
 | Emotion  | `voice_emotion`  | `neutral`                 |
 
+The voice id differs between catalogs: find "Upbeat Woman" by name in the catalog the
+read returns and send that id. Keep a Fish Audio voice the user chose deliberately.
+
 Fish Audio (`fishaudio` in `bigly://catalog/models`) is the only TTS provider. Cartesia
 is going out of service: never pick a Cartesia voice, even though the catalog still
-lists them, and a tenant still on one counts as differing from the recommended settings.
+lists them. A tenant still on a Cartesia voice is moved to Fish Audio whenever its voice
+config is touched: tell the user, do not offer to keep it.
 
 `voice_volume` has a floor of 0.01 — it cannot be set to 0. `voice_emotion` accepts 58
 values; `neutral` is the default for a reason, since a fixed emotion applies to the
@@ -82,7 +89,7 @@ deliberate decision, not a default.
 | Setting                    | MCP field                   | Default Value  |
 | -------------------------- | --------------------------- | -------------- |
 | Provider                   | `turn_detection_provider`   | `livekit`      |
-| Language                   | `turn_detection_language`   | `english`      |
+| Language                   | `turn_detection_language`   | `multilingual` |
 | Interrupt Minimum Words    | `interrupt_min_words`       | 2              |
 | Interrupt Speech Duration  | `interrupt_speech_duration` | 0.5 seconds    |
 | Minimum End Pointing Delay | `min_end_pointing_delay`    | 0.80 seconds   |
@@ -92,6 +99,31 @@ deliberate decision, not a default.
 `min_silence_duration` exists on the platform but has never had a documented default
 here; a live tenant runs `0.5`. Treat it as matching whatever is already set rather
 than changing it, and flag it if a turn-detection problem is being investigated.
+
+`speech_language` `multi` and `turn_detection_language` `multilingual` are what let the
+bot follow a caller into another language (`global-rules.md`, Language Rule). With
+`en-US` and `english`, Spanish is transcribed as nonsense and the Language Rule cannot
+work.
+
+## Tenant plumbing
+
+These live on `tenant_ai_settings`, not on the Voice Prompt. Read them on every
+onboarding.
+
+| Setting         | MCP field         | Required value     |
+| --------------- | ----------------- | ------------------ |
+| AI enabled      | `ai_enabled`      | `true`, always     |
+| LiveKit routing | `live_kit_version`| `live_kit_gateway` |
+
+`ai_enabled` is never turned off, at any step of onboarding or while a prompt is being
+fixed. `live_kit_version` on `cloud` makes a live transfer hang up on the caller and
+then ring the agent's line. Both may be admin-only on a given connection: if the tool
+refuses the write, tell the user to ask Bigly support to set it, and do not call the
+transfer flow finished until it reads `live_kit_gateway`.
+
+A site that embeds the web widget on a `live_kit_gateway` tenant must allow
+`https://livekit.azure.biglysales.com wss://livekit.azure.biglysales.com` in its CSP
+`connect-src`, and the widget's `allowed_domains` must list every host it runs on.
 
 ## Speech to Speech
 
@@ -136,7 +168,7 @@ from the prompt's Intro section. Configure them as follows.
 
 | Setting                             | Default Value                         |
 | ----------------------------------- | ------------------------------------- |
-| First Outbound Sentence             | `"Hi, can I please speak to {name}?"` |
+| First Outbound Sentence             | `"Hi, is this {name}?"`               |
 | Second Outbound Sentence (Optional) | `""` (leave empty)                    |
 
 ## Inbound Calls
@@ -150,6 +182,6 @@ sentences defined in the prompt's Inbound Intro or Outbound Intro sections. Leav
 them unchanged unless there is a specific technical requirement to modify them.
 
 Note these defaults carry no recording disclosure, and that is correct — the
-outbound fallback is a bare identity check, and the **"on a recorded line."**
+outbound first sentence is the name ask and nothing else (house rule 1), and the **"on a recorded line."**
 requirement is satisfied by the Intro on the bot's first substantive turn. Don't
 "fix" these sentences by adding the phrase here; verify it in the Intro instead.

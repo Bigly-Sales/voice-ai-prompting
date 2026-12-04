@@ -10,6 +10,151 @@ with tool calls (`transfer_call`, `end_call`) as the terminal actions, so the co
 of a loose instruction is a real call transferred to the wrong place or dropped on
 a real person.
 
+## House rules: read first, they override everything else
+
+These are Bigly's standing rules for every Voice Prompt, Intro and question, on every
+tenant and on both voice engines. Read all of them before writing or changing anything.
+Where another section of this guide, a reference file, an example, or a prompt already
+on the tenant disagrees with a house rule, the house rule wins: fix the prompt, do not
+copy the old pattern.
+
+One exception: wording a client is legally required to say word for word (a compliance
+or legal script). Keep it verbatim, and tell the user which house rule it breaks so the
+exception is a decision, not an accident.
+
+**The opening**
+
+1. **Outbound, name known: the first spoken sentence is only the name ask, then the bot
+   waits.** `"Hi, is this {name}?"` Nothing after it: no bot name, no company, no
+   reason, no question. A bot that says the name and keeps talking sounds like a robot
+   and people hang up.
+2. **The second turn leads with value and only then says who is calling.** In order:
+   (a) the connection, why they know the company; (b) the value line; (c) `"This is
+   {bot_name} with {company_name} on a recorded line."`; (d) ONE open question that
+   assumes the sale. Never start that turn with `"This is {bot_name}..."`.
+   `"You filled out a form about lowering your electric bill. We're getting homeowners
+   in your area about thirty percent off. This is {bot_name} with {company_name} on a
+   recorded line. What does your bill usually run in the summer?"`
+3. **The opening already asked its question.** Say so in the Intro body so the bot does
+   not ask it again. No filler ("calling you back like you asked" to someone who never
+   asked), and no permission question before Q1.
+4. **Inbound and the web widget never use `{name}`.** They greet and give the recording
+   notice in one sentence. A web widget visitor is calling in: the widget speaks the
+   inbound greeting, never "may I speak to...". Give the widget its own Intro, with the
+   inbound sentence, body and questions copied into its outbound fields and the second
+   outbound sentence left blank, because web calls read the outbound side.
+5. **Calling a business with no contact name:** one sentence with who is calling, the
+   recording notice, what the company does, and the ask for the person in charge. Then
+   the gatekeeper flow: the front desk gets one plain sentence of what it is about,
+   never the pitch; stay silent on hold; when a new person picks up, re-introduce and
+   confirm they are the right person; only then explain and offer to connect them. If
+   whoever answers says they are the right person, go straight to the pitch and the
+   connect question in the same turn. Hold-heavy business calls need a silence timeout
+   of about 120 seconds and a maximum call length of about 720 seconds.
+
+**Questions**
+
+6. **Qualifying questions are only the ones whose answer decides whether the caller
+   qualifies,** plus anything the client must have captured. No filler such as "Have
+   you ever thought about solar?" Extra questions cost transfers and appointments.
+7. **Questions we write are open and conversational. No multiple choice.** `"Could you
+   tell me a little more about the insurance you're looking for?"`, never `"Auto, home,
+   life, or something else?"`. The one exception is an exact question the client
+   supplied: keep its wording and option labels verbatim, with the options inside the
+   question, asked once.
+8. **Never ask a yes/no question that forces a second question.** `"What's your cell
+   phone number?"`, not `"Do you have a cell phone?"` then `"What's the number?"`. Fold
+   a would-be follow-up into the question: `"Do you have diabetes, and if so, is it well
+   controlled?"` Where a client question lists options, add "or neither" so a bare
+   "yes" cannot happen.
+9. **Never tell the caller how to answer or what format to use.** `"What state do you
+   live in?"`, accept "Florida", record FL silently.
+10. **Checklists are never read aloud.** Split "which of these do you have?" into one
+    yes/no question per item, each saved to its own field. A short pick-one of three or
+    four options can stay in one question.
+11. **Never ask what the caller already answered,** even in passing. Skip it silently.
+    If they answered part of it, ask only the missing part.
+12. **Every question, outbound and inbound, has an `attribute_type`, an
+    `attribute_name` and a preset `instruction`.** A blank one breaks the call.
+
+**Answers**
+
+13. **A brief acknowledgment after every answer,** one or two words ("Got it.", "Okay.",
+    "Sounds good.", "All right."), varied, never the same twice in a row, never
+    stacked, then the next question. Skipping it sounds like an interrogation.
+14. **Bad news gets empathy, never an upbeat word.** Injury, illness, a death, job loss,
+    bankruptcy, divorce, money trouble: a short sincere line scaled to how bad it is,
+    then a gentle transition. Never "Great", "Perfect", "Awesome", "Excellent", "Nice"
+    or "Got it" after bad news. If unsure whether it is bad news, treat it as bad news.
+    Put a worked example in the prompt.
+15. **No read-back, confirming, spelling out or validating an answer on the bot's own
+    initiative.** No unprompted "is that correct?". If the caller asks for a read-back,
+    give it (names and emails letter by letter, numbers digit by digit), ask "Did I get
+    that right?", take any correction, read the corrected version back once, and move
+    on. Never refuse a caller's read-back request.
+16. **No clarifying follow-ups.** A vague answer is recorded as the closest option. A
+    caller who declines is recorded as "Declined" and not asked again.
+17. **Never repeat anything already said** (the opening, the pitch, a question, a fact)
+    unless the caller asks. Silence, "hello?" and noise are not requests to repeat.
+
+**Staying on the call**
+
+18. **An objection never ends the call.** "Not interested", brush-offs, swearing and
+    insults each get a fresh, short rebuttal, never the same line twice, with no cap on
+    attempts. The call ends only on an explicit opt-out ("stop calling", "take me off
+    your list") after one attempt to save it, a wrong number, voicemail or a phone
+    menu, sexual language, or a real threat. Check the `end_call` tool description for
+    hang-up triggers as well as the prompt.
+19. **A call screener is never a hang-up.** Answer it once with who is calling, the
+    one-line reason and who the call is for, then wait silently. A real person picks up:
+    start the flow from the top. Only "unavailable", "leave a message", or a second
+    screening question ends the call. Real voicemail still ends immediately, silently.
+20. **A business name at pickup is a person, not a machine.** Use the gatekeeper flow
+    in rule 5. Never end the call because a company answered.
+21. **The bot follows the caller's language and stays in it** through the goodbye, with
+    a native accent. It never says "I only speak English" and never ends a call over
+    language. It switches only when the caller asks or speaks a whole phrase in another
+    language, never on one word ("sí", "hola", a name, a brand).
+22. **The bot never claims or implies it is human** and has no human backstory (no age,
+    hometown or family). Asked whether it is a robot, an AI or a real person, it says
+    `"Actually, I'm an AI assistant with [company name]."` and carries on with the
+    current step in the same turn. It does not volunteer it unasked.
+
+**Transfers and after hours**
+
+23. **The transfer number is written in the Intro's `# Transfer` section.** Transfer
+    rules with no number mean calls silently never transfer. An existing
+    `+1234567890` is the platform's dynamic transfer number: leave it as it is.
+24. **A transfer never hangs up on the caller.** After `transfer_call`, never invoke
+    `end_call` on that call. If the transfer does not connect or comes back, the bot
+    stays on the line, apologizes warmly, offers a callback from the team and agrees a
+    day and time for it. The bot still does not hang up: the caller ends that call.
+25. **Transfer tenants run `live_kit_version` = `live_kit_gateway`.** On `cloud` the
+    transfer hangs up on the caller and then rings the agent.
+26. **After hours, book a specific day and time.** Never a vague callback, never "the
+    office is closed". A tenant with no transfers has no working hours and runs 24/7.
+
+**Building and checking**
+
+27. **Both directions in the same change.** Every Intro gets its outbound and inbound
+    content, sentences and questions together. Never ship one side.
+28. **AI stays on.** `ai_enabled` is true on every tenant and is never turned off, at
+    any point in onboarding. If a tenant is running the wrong prompt, replace the
+    prompt. Onboarding text elsewhere that says to keep AI off until the end is out of
+    date.
+29. **Voice defaults:** Fish Audio only, "Upbeat Woman" (look its id up by name in the
+    catalog), `CallCenterNoise` at 0.03 on phone tenants and 0 on widget-only tenants.
+30. **Check the assembled prompt, not the pieces.** Run `tenant_ai_call_context_preview`
+    for outbound and inbound (and `call_type=web` when a widget is wired). No unfilled
+    `{placeholders}`, the transfer number present, a search for *repeat, confirm,
+    spell, read back, abbreviation, only speak English, only allowed language, 3
+    attempts, two attempts* hits only lines that ban them, and no scripted reply is
+    hard-coded to start with "Great" or "Perfect". Then walk each path against the
+    assembled prompt before the first live call: every qualify and disqualify branch,
+    inbound, after hours, not interested, and a failed transfer.
+31. **Ear test.** After every script change, tell the user to call the bot once and
+    listen. A script can be right on paper and still sound wrong.
+
 ## Two engines: cascade and speech to speech
 
 Every Intro runs on one of two voice engines, picked per Intro (`voice_engine`):
@@ -86,6 +231,10 @@ per tenant. The job is to turn a plain request ("we want to call our aged leads 
 transfer the interested ones") into the full set of prompts and config that the
 platform needs, and write them through that connection.
 
+**Before anything else, read the House rules section of this guide in full.** They
+decide how the opening, the questions and every rule block below are written, and they
+override any older pattern you find on the tenant.
+
 **Ask only for what you cannot derive.** These ten things have no default, and a
 script is not buildable without them:
 
@@ -100,10 +249,11 @@ script is not buildable without them:
    so do not ask for them and never set them.
 8. Outbound, or inbound-only. An outbound script always gets its inbound side as well —
    see Inbound vs outbound — so the only question is whether outbound is in scope.
-9. Language, if not English-only.
-10. When an AI call assistant answers for the contact: **handle it** or **hang up
-    immediately** (`references/global-rules.md`, AI Assistant / Call Screener). A
-    business decision; handle is the usual answer for transfer flows.
+9. Which languages the client's live agents can take a transfer in, when it is not
+   English only. The bot itself follows the caller's language (house rule 21).
+10. The opening's connection and value line: why the contact knows the company (a form
+    they filled out, an event, a past purchase) and the one sentence that makes it
+    worth staying on the line (house rule 2).
 
 **Every one of these is blocking.** If the request leaves one out, ask for it before
 building anything. Do not guess it, do not stand in a placeholder such as
@@ -115,8 +265,7 @@ the missing items in one message rather than one at a time.
 **Derive everything else — don't ask.** The value of every setting in
 `references/defaults.md` (you still ask whether to *apply* them — see Apply the
 recommended settings);
-every rule block in `references/global-rules.md` (but which AI Assistant / Call
-Screener setup to use is item 10 above — ask it); the section layout; the default
+every rule block in `references/global-rules.md`; the section layout; the default
 pricing rule; E.164 reformatting of any number given loosely (`707-555-0123` →
 `+17075550123`); and the fact that an OOO prompt and a callback Intro are required at
 all. Asking about these wastes the user's turn on a decision the skill already made.
@@ -134,7 +283,8 @@ already there — including variables sitting empty and Intros you'd otherwise d
 
 1. Questions first, each with `attribute_type`, `attribute_name`, and a predefined
    expected output (`instruction`) — the flow's branches are written against them.
-2. Outbound Intro — objective, pickup handling, qualification flow, transfer or
+2. Outbound Intro — the name ask alone as the first sentence, the value-first second
+   turn (house rules 1–3), objective, pickup handling, qualification flow, transfer or
    scheduling, rebuttals.
 3. Voice Prompt — persona, tools, the standard rule blocks, and closing with
    `# Introduction`, the Callback Rule, and the `# General Rule` block, in that order.
@@ -147,8 +297,9 @@ already there — including variables sitting empty and Intros you'd otherwise d
    flow, ending in an appointment instead of a transfer. Tell the user they must
    create and pick the AI meetings calendar themselves (`references/ooo-and-callback.md`).
 7. Config, per the next section.
-8. `tenant_ai_call_context_preview` — assemble the real prompt without dialing, and
-   confirm every `{variable}` resolved instead of reaching the LLM as literal braces.
+8. `tenant_ai_call_context_preview` — assemble the real prompt without dialing, for
+   outbound and inbound, and run the checks in house rule 30.
+9. Tell the user to call the bot once and listen (house rule 31).
 
 **Every write is `read` → `preview_update` → `apply_update` with a per-tool
 confirmation string.** Show the preview diff before applying: this is a live tenant, and
@@ -205,12 +356,19 @@ the Callback Rule if they do its job:
 | `{intro}` | appears exactly once |
 | Tools | lists `transfer_call` — transfer flows |
 | OOO and callback Intros | exist, tagged `after_office_hours` and `SCHEDULED_CALLBACK` — transfer flows |
+| Answer Handling, Empathy, Objections | acknowledges every answer, answers bad news with empathy, and keeps selling through objections |
+| Language Rule | locks onto the caller's language, with no "only English" line |
+| AI Disclosure | says it is an AI assistant when asked, with no human backstory |
+| After a Transfer | never ends the call after a transfer, and handles a failed one — transfer flows |
 
 - **Missing** — suggest adding the standard block from `references/global-rules.md`.
 - **Present under another name or wording** — not missing. If it differs from the
   standard block, suggest replacing it and say what differs.
 - **Never add or replace without approval.** These are suggestions, like the
   recommended settings.
+- **A house-rule break is reported every time, not once.** If the part you are touching
+  breaks a house rule — a run-on opener, a push cap that ends the call, an "only
+  English" line, a hang-up on screeners — say so and offer the fix in the same reply.
 
 This is not a full audit. Wording, conventions and leftover rules are reviewed only when
 the user asks to audit the tenant, or on a tenant's first onboarding: then run the whole
@@ -260,15 +418,28 @@ Check every script against these. They are not stylistic.
   Notice` block telling the model to "make sure to say it in your first turn" is
   dead weight, because the phrase is already in the sentence the model reads out.
   If a review finds such a rule, delete it and check the opening text instead.
-- At least **two questions**, even when one would do. This is a guard against the
+- At least **two questions**, even when one would do — the second still a real
+  qualifying or must-capture question, never filler (house rule 6). This is a guard against the
   bot racing to a transfer on a single answer. The OOO Intro carries the main
   Intro's questions, so it is no exemption.
 - Every phone number is full U.S. E.164 with the `+1` prefix: `+17075550123`.
 - Every tool the flow needs is listed in the Voice Prompt. A transfer flow without
   `transfer_call` listed fails silently.
-- The Voice Prompt carries one of the two `# AI Assistant / Call Screener` setups from
-  `references/global-rules.md`, verbatim. The `end_call` tool description is left as
-  deployed; the block alone decides the behaviour.
+- The Voice Prompt carries the `# AI Assistant / Call Screener` block from
+  `references/global-rules.md`, verbatim. A screener is always answered, never hung up
+  on (house rule 19).
+- The Voice Prompt carries the `# Answer Handling`, `# Empathy`, `# Objections`,
+  `# Language Rule`, `# Voice and Accent` and `# AI Disclosure` blocks from
+  `references/global-rules.md`, plus `# After a Transfer` on transfer flows.
+  On S2S the Voice Prompt is only `{intro}`, so the same rules are written into the
+  Intro body instead (`references/s2s-templates.md`).
+- The `end_call` tool description (`tenant_ai_tools_configuration`) carries no hang-up
+  trigger the house rules forbid — profanity, "not interested", another language — and
+  says the `end_sentence` is spoken in the language the caller is speaking.
+- The outbound first sentence is the name ask and nothing else, and the turn after it
+  runs connection, value, `"This is {bot_name} with {company_name} on a recorded
+  line."`, one question — in that order (house rules 1–2).
+- No inbound or widget opening contains `{name}` (house rule 4).
 - No Intro section claims priority over the Voice Prompt (`Transfer On Yes (Priority, overrides ...)`).
   The screener block and the Transfer Rule win, and an offer question ("Want me to grab our
   specialist?") waits for the answer: `transfer_call` is never invoked in the same turn as a
@@ -282,15 +453,19 @@ Check every script against these. They are not stylistic.
   invoke, the no-message-in-this-turn instruction, then `transfer_number` and
   `transfer_sentence` as parameters — never `Say the transfer_sentence, then invoke`,
   which plays the sentence twice.
-- The NO path of `# Initial Ask Handling After Opening Sentence` is the two-attempt
-  push rule from Standard Intro structure, selling script or not, with its final
-  `proceed to` pointing at the section that actually follows.
+- The NO path of `# Initial Ask Handling After Opening Sentence` is the keep-selling
+  rule from Standard Intro structure, selling script or not, with its final
+  `proceed to` pointing at the section that actually follows. No objection, push count
+  or rough language invokes `end_call` (house rule 18).
+- Nothing invokes `end_call` during or after a `transfer_call`, and the Intro says what
+  the bot does when a transfer fails (house rule 24).
 - The YES path goes directly to Q1. No script asks permission to ask questions
   (`"Is it okay if I ask you a few questions?"`) — a transition sentence is allowed, a
   question that waits for consent is not. See Standard Intro structure.
-- Every question asks for one thing. No option lists, no appended reasons, no two
-  questions in one sentence — callers answer the first half and talk over the rest.
-  See Writing conventions.
+- Every question is one ask, open and conversational. No option lists unless the
+  client supplied that exact question, no appended reasons, no format instructions,
+  and no yes/no question that forces a second one (house rules 6–11). See Writing
+  conventions.
 - **There is no appointment tool, on either engine.** The bot agrees a day and time with
   the caller and ends the call with `end_call`. After the call, a separate layer reads
   the transcript, tags the call `MEETING_BOOKED` and puts the appointment on the
@@ -370,7 +545,7 @@ every Voice Prompt is, in order: `# Introduction`, Callback Rule, `# General Rul
 Everything above that tail is static text, which is what keeps the prompt's cacheable
 prefix long — see `references/architecture.md`.
 
-The opening sentence of a flow is the one place a variable may be spoken outside
+The opening turns of a flow are the one place a variable may be spoken outside
 that block: `This is {bot_name} with {company_name} on a recorded line` and
 `Can I please speak to {name}?` are both correct there. A second `{bot_name}` or
 `{company_name}` anywhere else — the persona, a rule, a rebuttal — is a mistake:
@@ -410,40 +585,47 @@ the `who_you_are` company variable. Describe the role and character only:
 
 ```text
 RIGHT:
-You are a man in his early thirties working as a mortgage coordinator. You are confident, direct, friendly and professional. You keep the call brisk and businesslike without ever sounding cold or rushed. You sound like a real person, never like a script. If you have to cover the same ground twice, rephrase it a new way - never repeat the same exact wording twice, even if the caller cut you off the first time.
+You are a mortgage coordinator's assistant. You are warm, calm and caring, confident and direct, never perky. You keep the call moving without ever sounding cold or rushed. You never repeat something you already said unless the caller asks you to.
 
 WRONG:
-You are {bot_name}, a man in his early thirties working as a mortgage coordinator. ...
+You are {bot_name}, a mortgage coordinator's assistant. ...
 
 WRONG:
-You are Tyler, a man in his early thirties working as a mortgage coordinator. ...
+You are Tyler, a mortgage coordinator's assistant. ...
+
+WRONG (a human backstory — house rule 22):
+You are a man in his early thirties from Ohio working as a mortgage coordinator. ...
 ```
 
 Same for `who_you_are`: `You are a sales assistant`, never `You are Juan, a sales
 assistant`.
 
-**One question, one part.** Every question the bot asks — configured `{Qn}` text and
-inline asks alike — asks for exactly one thing and stops. No lists of options, no
-justification tacked on, no second question in the same breath. The reason is the
-medium: callers start answering as soon as they hear enough to answer, so on a
-two-part question they talk over the second half. TTS keeps playing text nobody is
-listening to, the turn gets tangled, and the caller feels interrupted by the bot.
+**One question, one ask.** Every question the bot asks — configured `{Qn}` text and
+inline asks alike — is one ask, phrased the way a person would say it. No lists of
+options we invented, no justification tacked on, no instruction on how to answer, no
+second unrelated question in the same breath. The reason is the medium: callers start
+answering as soon as they hear enough to answer, so they talk over anything that comes
+after the ask.
 
 ```text
 WRONG:
 "What are you looking for — windows, doors, or something else?"
 "What is your zip code? It's to help you better, and please spell it out."
 "What's your house address, do you live in Florida?"
+"Do you have a cell phone?"   (forces "What's the number?")
 
 RIGHT:
-"Are you looking for windows?"
+"What are you looking to get done on the house?"
 "What's your zip code?"
 "What's your address?"
+"What's your cell phone number?"
 ```
 
-If a question genuinely needs two facts, it is two questions. If it needs options,
-ask a yes/no about the most likely one and let the flow branch. Keep every question as
-short as it can be and still be answered.
+A follow-up that only matters after a yes is folded into the same question, so the bot
+never needs a second turn for it: `"Do you have diabetes, and if so, is it well
+controlled?"` If a question genuinely needs two unrelated facts, it is two questions.
+Options are read only when the client supplied that exact question; then their wording
+and labels stay verbatim, inside the question, asked once (house rules 6–11).
 
 **State the expected answer** in parentheses after every question. This is how the
 model knows it has collected enough to move on. The question's `instruction` field — its
@@ -494,7 +676,7 @@ an explicit instruction to output nothing else in that turn, and the parameters:
 
 Invoke the transfer_call tool. Do not output any assistant message in the same turn as the transfer_call tool. The only user-facing message should be the tool's transfer_sentence. Parameters:
 transfer_number: +17075550123
-transfer_sentence: "Great. I'm going to place you into our loan specialists' call queue. They should answer within a minute."
+transfer_sentence: "Okay, I'm going to place you into our loan specialists' call queue. They should answer within a minute."
 ```
 
 The instruction is not decoration. The tool speaks `transfer_sentence` itself, so any
@@ -529,26 +711,25 @@ the next section — straight into Q1, never through a permission question. The 
 was the ask; a YES to it is the consent. Writing `Ask: "Is it okay if I ask you a
 couple of questions?"` between the pitch and Q1 adds a turn, invites a second NO, and
 makes the bot sound unsure of itself. A one-line transition that is not a question is
-fine (`Say: "Great, let me see if you qualify." then immediately proceed to Q1`);
-anything that waits for an answer is not. NO is this push rule, on essentially every script — selling or not,
-the point is to keep the caller in the conversation long enough to qualify them or get
-the message across. It has proven itself in production:
+fine (`Say: "Okay, let me see if you qualify." then immediately proceed to Q1`);
+anything that waits for an answer is not. NO is the keep-selling rule, on essentially
+every script — selling or not, a "no" in the first seconds is an objection, not a
+decision:
 
 ```text
-If NO or EQUIVALENT INTENT (not interested) gently push for a sale for a maximum of two times. If the caller still refuses after two attempts then invoke the end_call tool. Parameters:
--end_sentence:"Thank you for your time, call us back if you change your mind!". If the caller accepts then immediately proceed to #Qualification Flow.
+If NO or EQUIVALENT INTENT (not interested, a brush-off, rough language), do not end the call. A caller who says they are busy and asks to be called later goes to #Callback Rule instead. Give one short, light line that answers what they said, then go on to #Qualification Flow. Follow #Objections: a fresh line every time, never the same one twice, no limit on attempts.
 ```
 
 Point the final `proceed to` at whatever actually follows in that script —
-`#Qualification Flow`, `#Conversation`, `Q1` — and keep the cap: two attempts, then
-the call ends. On a script that isn't selling, `for a sale` becomes what the script
-actually wants, such as `to hear the message`. Only a use case that explicitly wants
-NO taken at face value goes without the push.
+`#Qualification Flow`, `#Conversation`, `Q1`. There is no attempt cap and no `end_call`
+on this path: the call ends only on the cases listed in `# Objections` (house rule 18).
+An answer that disqualifies the caller is different — that is a branch of the
+qualification flow, and it ends the call with its own `end_sentence`.
 
 **Rebuttal** handles objections that block the goal: why am I being called, general
 hesitancy, wanting information before answering, skepticism. Acknowledge, answer
-briefly, steer back to the flow. Never argumentative, never more persistent than
-the script allows.
+briefly, steer back to the flow. Never argumentative, never the same line twice, and
+never a reason to end the call.
 
 ## Standard Voice Prompt rule blocks
 
@@ -559,16 +740,25 @@ Copy these into the Voice Prompt of essentially every script. Verbatim text is i
   is answered, and never because the caller says "hold" / "connect" / "put me
   through." A guard on the tool, not an invocation of it — see The two layers.
 - **AI Assistant / Call Screener** — what the bot does when a call-screening assistant
-  answers for the contact. Two setups, handle or hang up immediately; one of them is
-  always present. The `end_call` tool description is not touched.
-- **AI Disclosure (Priority)** — asked whether it is a recording, a robot or an AI, the
-  bot says it is an AI assistant for the company, over any scripted identity answer.
+  answers for the contact: answer once, wait, start over when the person picks up.
+  Never a hang-up.
+- **AI Disclosure (Priority)** — asked whether it is a recording, a robot, an AI or a
+  real person, the bot says it is an AI assistant with the company and carries on. No
+  human backstory anywhere in the prompt.
+- **Answer Handling** — a brief acknowledgment after every answer, no unprompted
+  read-back, no clarifying follow-ups, nothing repeated, nothing asked twice.
+- **Empathy** — bad news gets a sincere line, never an upbeat word.
+- **Objections** — objections and rough language never end the call; the short list of
+  what does.
+- **After a Transfer** — never `end_call` after `transfer_call`; a failed transfer gets
+  an apology and a booked time.
 - **Callback Rule** — caller is busy, book a time within `{working_hours}`, never
   in the past, then `end_call`. Never ask the caller's time zone — the backend
   resolves it when it books the callback, so a script that asks is wrong.
 - **User Questions** — answer, then return to the exact question you left. Never
   skip a question without an answer.
-- **Language Rule** — English by default unless the use case says otherwise.
+- **Language Rule** and **Voice and Accent** — lock onto the caller's language and
+  stay in it. Never "I only speak English", never a hang-up over language.
 - **Company Info** — 2–3 paragraphs for answering questions about the business.
   Include it even if you only have placeholder text to replace later.
 - **General Rule** — the single block where every variable is injected. Always the
@@ -579,7 +769,8 @@ Copy these into the Voice Prompt of essentially every script. Verbatim text is i
 
 - Complete all questions before any transfer or scheduling.
 - Distinguish a human gatekeeper / AI assistant from voicemail — they need
-  different handling. Voicemail and IVR should `end_call` without speaking — an
+  different handling. A business name at pickup is a person: use the gatekeeper flow
+  (house rule 5), never `end_call`. Voicemail and IVR should `end_call` without speaking — an
   empty `end_sentence` and no message, since an unspecified one plays the tenant
   default.
 - Wait patiently when someone says they're fetching the person.
@@ -602,12 +793,17 @@ These are **Intro** openings, not the fallback sentences in the Voice Prompt
 Configuration:
 
 ```text
-Outbound: This is {bot_name} with {company_name} on a recorded line. I'm calling regarding...
-Inbound:  Thank you for calling {company_name}. This is {bot_name} on a recorded line. How can I help you today?
+Outbound, first sentence:  Hi, is this {name}?
+Outbound, next turn:       <why they know us>. <value line>. This is {bot_name} with {company_name} on a recorded line. <one open question>
+Inbound:                   Thank you for calling {company_name}. This is {bot_name} on a recorded line. How can I help you today?
 ```
 
-On outbound, the disclosure lands here rather than in the configured first sentence,
-which is typically just an identity check (`"Can I please speak to {name}?"`).
+The outbound first sentence is the name ask and nothing else; the bot waits for the
+answer. The disclosure lands in the next turn, after the connection and the value line
+and before the question (house rules 1–2). Never write the outbound pitch as `"This is
+{bot_name} with {company_name} on a recorded line. I'm calling regarding..."`: leading
+with who is calling is the single most expensive mistake an outbound script can make.
+Inbound never uses `{name}`.
 
 ## References
 
@@ -618,11 +814,11 @@ which is typically just an identity check (`"Can I please speak to {name}?"`).
 | `references/platform-mcp.md` | The MCP tool surface, the write handshake, Intro tags, question fields |
 | `references/architecture.md` | Component responsibilities, what prompting can't reach, prompt caching |
 | `references/defaults.md` | Default config tables (call, audio, STT, TTS, LLM, turn detection) and default opening sentences |
-| `references/global-rules.md` | Verbatim Voice Prompt rule blocks to copy |
+| `references/global-rules.md` | Verbatim Voice Prompt rule blocks to copy, including the house-rule blocks |
 | `references/variables.md` | The standard `{}` variable set, and which layer injects each |
 | `references/ooo-and-callback.md` | Out of Office prompt and scheduled callback prompt templates |
 | `references/examples/` | Real production scripts, indexed in its README |
 
 Examples are real and in production, but predate parts of this guide — they may
-contain conventions this document now supersedes. Follow this document; use the
-examples for shape and phrasing.
+contain conventions this document now supersedes, including patterns the house rules
+forbid. Follow this document; use the examples for shape and phrasing.
