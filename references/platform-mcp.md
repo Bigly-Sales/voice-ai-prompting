@@ -22,8 +22,8 @@ Twelve tools, all named `tenant_ai_*` and all acting on the active tenant.
 | `tenant_ai_sms_agents` | SMS agents |
 | `tenant_ai_followup` | Followup sequence |
 | `tenant_ai_first_day_followup` | First-day followup rows and their linked intro |
-| `tenant_ai_memories` | Read memories of earlier calls, and preview one for a contact (`memory.md`) |
-| `tenant_ai_memories_update` | Create, change or delete a memory (`memory.md`) |
+| `tenant_ai_memories` | Read memories of earlier calls, and preview one for a contact |
+| `tenant_ai_memories_update` | Create, change or delete a memory |
 
 `tenant_ai_settings` is **not** where prompt config lives — it holds tenant-wide
 plumbing. Everything in `references/defaults.md` is on `tenant_ai_voice_prompt`.
@@ -87,10 +87,17 @@ are written differently. The delegation prompt of an S2S Intro is
 
 ## Memory is per Intro
 
-An Intro can pick one memory with `ai_memory_id`; null, the default, means none. The
-memory's text is added to the end of the prompt on phone calls and tells the bot about
-earlier calls and meetings with the contact. It is its own object with its own two
-tools, not Intro text. See `memory.md`.
+A memory tells the bot about earlier calls and meetings with the contact. An Intro picks
+one with `ai_memory_id` (null, the default: none) and its text is added to the end of the
+prompt on phone calls, never on web calls. There is no `{memory}` variable.
+
+1. Create it with `tenant_ai_memories_update`; only `name` is required, the rest has defaults.
+2. Check it with `tenant_ai_memories`, action `preview_contact` (`id`, `contact_id`): the
+   exact text the bot gets. `tenant_ai_call_context_preview` does not show it.
+3. Set `ai_memory_id` on the Intro.
+
+A memory is shared by every Intro that uses it. `read` returns its settings, texts and
+variables; keep "do not ask again" and "do not read this section aloud" in the text.
 
 ## Intros carry the tag that selects them
 
