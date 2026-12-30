@@ -96,8 +96,10 @@ prompt on phone calls, never on web calls. There is no `{memory}` variable.
    exact text the bot gets. `tenant_ai_call_context_preview` does not show it.
 3. Set `ai_memory_id` on the Intro.
 
-A memory is shared by every Intro that uses it. `read` returns its settings, texts and
-variables; keep "do not ask again" and "do not read this section aloud" in the text.
+A memory is shared by every Intro that uses it. Its variables (`{calls}`, `{meetings}`,
+`{summary}`, `{qna}`, …) are listed in the update tool's field descriptions and work only
+inside the memory's own texts: in a Voice Prompt or an Intro they are removed. Keep "do
+not ask again" and "do not read this section aloud" in the text.
 
 ## Intros carry the tag that selects them
 
