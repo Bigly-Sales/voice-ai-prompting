@@ -87,19 +87,11 @@ are written differently. The delegation prompt of an S2S Intro is
 
 ## Memory is per Intro
 
-A memory tells the bot about earlier calls and meetings with the contact. An Intro picks
-one with `ai_memory_id` (null, the default: none) and its text is added to the end of the
-prompt on phone calls, never on web calls. There is no `{memory}` variable.
-
-1. Create it with `tenant_ai_memories_update`; only `name` is required, the rest has defaults.
-2. Check it with `tenant_ai_memories`, action `preview_contact` (`id`, `contact_id`): the
-   exact text the bot gets. `tenant_ai_call_context_preview` does not show it.
-3. Set `ai_memory_id` on the Intro.
-
-A memory is shared by every Intro that uses it. Its variables (`{calls}`, `{meetings}`,
-`{summary}`, `{qna}`, …) are listed in the update tool's field descriptions and work only
-inside the memory's own texts: in a Voice Prompt or an Intro they are removed. Keep "do
-not ask again" and "do not read this section aloud" in the text.
+An Intro can pick one memory with `ai_memory_id` (null, the default: none). The memory
+tells the bot about earlier calls and meetings with the contact; its text is added to the
+end of the prompt on phone calls. It is its own object with its own two tools, and one
+memory can be shared by several Intros. For any request about memory, or about the bot
+repeating itself across calls, read `memory.md` first.
 
 ## Intros carry the tag that selects them
 
